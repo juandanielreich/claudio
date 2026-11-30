@@ -20,6 +20,7 @@ The files that must be in the config root:
 - `CLAUDE.md` — the orchestrator definition (loaded automatically by CC)
 - `project-strategy.md` — reference stack (read by the Architect agent)
 - `templates/_log_template.md` — template for new project logs
+- `templates/_qa_escapes.md`: template for the QA escape register, which Claudio copies to your config folder on the first escape
 
 **Keep the version marker.** `CLAUDE.md` starts with a `<!-- claudio-version: X.Y.Z -->` comment on its own line — don't strip it when you copy the file in. It's what lets `UPDATE.md` find a matching git tag later and do a real diff against what you have, instead of guessing. If you hand-merge Claudio's `CLAUDE.md` into an existing one instead of replacing it outright, carry the marker line over manually.
 

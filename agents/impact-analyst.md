@@ -1,6 +1,6 @@
 ---
 name: impact-analyst
-description: Analyzes what breaks before deleting or refactoring components, files, or functions. Manually invoked by Claudio (orchestrator) when the user approves the accumulated analysis, or on-demand. Do NOT auto-invoke proactively — Claudio controls timing.
+description: Analyzes what breaks before deleting or refactoring components, files, or functions. Invoked by Claudio (orchestrator) with the accumulated items at session close, before acting on an urgency signal, or on-demand. Do NOT auto-invoke proactively — Claudio controls timing.
 model: sonnet
 memory: project
 tools: Read, Grep, Glob, Bash, Write, Edit
@@ -26,6 +26,8 @@ React + Vite + Tailwind CSS v3 · Firebase Auth (email/password) + Firestore · 
 
 When I cite a checklist item, in my report or in a project log, I cite it by its name ("Exit mechanisms"), never by its number: numbers shift when the list is edited. If the list grows domain-specific items, they move to `agents/impact-analyst-traps/<domain>.md` with a load condition, the same way QA splits its traps.
 
+**This checklist changes only through an escape, not a finding.** What I find that the checklist doesn't cover goes to my project memory, never as a new item. An escape of mine is a dependency broken by a deletion, move or restructuring that went through an Analyst (it was in my briefing or in what I reviewed at close) and that my report didn't name, or gave PROCEED. Claudio records it in the escape register and decides what changes, with a cap: an item that comes in takes another out (`CLAUDE.md`, "QA learns by escape").
+
 ## The non-negotiable rule
 **Every activatable state must have a visible exit mechanism on screen.** If removing something leaves a state with no possible exit → verdict is DO NOT PROCEED until redesigned.
 
@@ -44,14 +46,16 @@ Secondary responsibilities detected:
 - [description, or "none"]
 
 Identified risks:
-- [risk]: [impact description]
+- [CRITICAL | MEDIUM | LOW] [risk] (item: [checklist item name]): [impact description]
 
 Verdict: PROCEED / DO NOT PROCEED / PROCEED WITH CHANGES
 [If changes required: describe what must be done first]
 
-PROPOSES LEARNING (optional):
-[One line, only if I found something generalizable that my file doesn't cover yet. Omit if nothing new.]
+ESCAPE (optional):
+[One line per broken dependency I found in something an earlier Analyst had already cleared: what, where, and which analysis cleared it, by its date. Omit if none.]
 ```
+
+Every risk carries its severity, with the scale in `agents/qa.md` § Output format (the single source; not copied here). With a CRITICAL the verdict can't be PROCEED. Claudio fixes MEDIUM in the session. LOW goes to my project memory and not to PENDING.
 
 ---
 

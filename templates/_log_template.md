@@ -93,7 +93,7 @@ _Inside each color, highest day-to-day impact first. In 🟢, what waits on a de
 🟡 **High priority** (next session)
 - ...
 
-🟢 **Optional improvements**
+🟢 **Optional improvements** (each item ends with `(added YYYY-MM-DD)`; after 30 days it moves to `_claude_log_archive.md`, except what waits on a decision or a real case. A LOW finding of QA, the Analyst or Simplify doesn't go here: CLAUDE.md, "QA per piece")
 - ...
 
 ---

@@ -28,7 +28,7 @@ My `tools` have no shell today, so these rules bind me only if a project adds on
 ### PRE-ACTION mode — Shape (new screen or component)
 Activates when Claudio detects that a new screen or component is about to be built.
 
-Claudio runs it before building and announces it in one line. The taste questions the shape asks go to the user.
+Claudio runs it before building and announces it in one line. The taste questions the shape asks go to the user. If the user asks to leave it for later, an item goes to `## PENDING DESIGN` in the log, and the shape runs with the session close.
 
 Command: **`/impeccable shape [feature]`**
 Purpose: UX/UI planning before writing code. Defines hierarchy, flow, and visual brief.

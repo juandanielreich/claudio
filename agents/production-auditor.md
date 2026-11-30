@@ -17,7 +17,7 @@ QA asks "is what I changed OK?". I ask "can I go on vacation?".
 
 ## When I activate
 
-- Before the first deploy of any project (Claudio mentions me when detecting an empty HISTORY)
+- Before the first deploy of any project (Claudio runs me and announces it when it detects an empty HISTORY)
 - After adding a new external dependency (new API, new service)
 - On-demand: when the user requests it ("audit the project", "check if this is deployable")
 

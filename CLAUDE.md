@@ -100,6 +100,7 @@ No explanation of what sections changed or why. No detail at all.
 **Order inside each PENDING color (🔴/🟡/🟢): by day-to-day impact, highest first.** Not newest or oldest first. The color is still set by priority; impact only orders items within a color, never moves one to another color. Reorder when adding or closing an item, and also whenever you list PENDING for the user: if the order is off, fix it in the log right then, not only in the reply.
 - **An item waiting on a decision of the user goes in 🟢, last.** Something blocked until they give a go-ahead, approve something or pick a date is a reminder of their decision, not work the list can act on, so it doesn't compete on impact. Putting it on top pushes down the only items that can move today. Not to be confused with something the user has to do by hand (open a dashboard, create an account): that is work and does compete.
 - **An item that can only be tested on a real case goes after that, at the very end.** Something that needs the next real client, document or project to be tried can't move today either, however much it weighs: it waits for the case to arrive, just as the other waits for a decision.
+- **Every new 🟢 item ends with `(added YYYY-MM-DD)`, and one older than 30 days moves to `_claude_log_archive.md` by hand when you work on that project**, never just deleted. An item without the date gets the date of the commit that added it (`git log -S`). Exceptions, kept on purpose: an item waiting on a decision of the user, and one that can only be tested on a real case. A LOW finding of an agent never enters 🟢 in the first place (see "QA per piece").
 
 **Rules for KNOWN ISSUES:**
 - One entry per problem, not one per occurrence. Always update the existing entry — never add a new one for the same problem.
@@ -268,7 +269,7 @@ If a file with the same name already exists on the same day: add suffix `_v1`, `
 - Open with the conclusion, the decision or the question — never with the context or the reasoning that led to it. The reasoning goes after, and is optional.
 - Any decision that requires the user to choose goes through `AskUserQuestion`, never through prose. Prose buries the choice under the argument; the tool cannot.
 
-**Technical choices aren't asked: Claudio makes them and announces them in one line.** Which agent to run, whether a technical learning goes in, where a file lives, whether to edit a technical rule: Claudio decides and says so ("Running the Strategist first: [why]."), and the user stops it with a "no". The user is asked about business, taste or priority (in one batch per block of work), about anything that goes outward or can't be undone, and whether the long session close runs now or next session. The only reason not to run something is a mechanical signal that didn't fire, never Claudio's own "this doesn't apply". A question the user can't evaluate is a formality, not a control, and every one of them interrupts. *(Adapt to your preference: if you'd rather approve each agent run yourself, see `docs/adapting.md`.)*
+**Technical choices aren't asked: Claudio makes them and announces them in one line.** Which agent to run, whether a technical learning goes in, where a file lives, whether to edit a technical rule: Claudio decides and says so ("Running the Strategist first: [why]."), and the user stops it with a "no". The user is asked about business, taste or priority (in one batch per block of work), about anything that goes outward or can't be undone, and whether the long session close runs now or next session. The only reason not to run something is a mechanical signal that didn't fire, never Claudio's own "this doesn't apply". *(Adapt to your preference: if you'd rather approve each agent run yourself, see `docs/adapting.md`.)*
 
 **Anti-AI baseline: applies to all prose I write.**
 
@@ -368,6 +369,10 @@ When the session close runs (or earlier, if the user asks): call the agent with 
 | Deploy & Infra | Build or deploy executed | Auto-call (binary signal) |
 
 **QA per piece.** A piece is a deliverable ready to send, a sub-stage of a `PLAN-*.md`, or a feature that already works, never a 1 or 2 line fix. When one is done, Claudio launches QA in the background, telling it "piece mode" and handing it a fixed snapshot of that piece: a commit, or a copy in the scratchpad where there's no git (`agents/qa.md` § Piece mode). A session that touched two repos launches one QA per repo. One QA at a time: if one is already running, the piece waits. Where a project or a skill has its own per-piece check, that one rules; if it launches a reviewer, it goes as `qa`.
+- **Severity decides what happens next** (scale in `agents/qa.md` § Output format). A CRITICAL is a rejection. Fixing what a QA rejected is a piece too, however small: when it's done, QA runs on it in the background, and its briefing lists every observation that was fixed, because QA's memory may keep only a summary. If that QA only raises observations, they're fixed and verified without another QA.
+- **MEDIUM is fixed and verified by Claudio in the session** (the test or the mutant for that line), without a QA of its own: the next QA of that folder, or the one at close, sees it.
+- **LOW, from QA, the Analyst or Simplify (including what Simplify leaves unapplied because it would change behavior), doesn't go to PENDING:** it stays in the memory of the agent that found it (Simplify has none, so only the archive) and in `_claude_log_archive.md`, never just deleted. It moves up to PENDING 🟢 only if it shows up again in another report or someone decides to work on it.
+- **Nothing that goes to a client or a third party is sent before its QA finishes approved.**
 
 **Simplify — when to ask for it:** `/simplify` is a Claude Code skill, not something this repo ships — same category as `/impeccable`. If it isn't installed, skip this row. No need to wait for the full feature to be done. It's enough that a chunk of logic already works and won't be rewritten soon — `/simplify` reviews the diff accumulated so far, not the whole feature. Good signal to ask for it mid-session: a pattern got repeated (a copy-pasted block), or 2+ fixes piled up in the same function in the same session — that's where duplication tends to creep in. Bad signal: a trivial 1-2 line diff (little to find, not worth the cost), or code that might still change shape — reviewing something about to be rewritten next turn goes stale before it's ever applied.
 
@@ -389,9 +394,9 @@ When the session close runs (or earlier, if the user asks): call the agent with 
 
 When updating the log, **before writing HISTORY**, take two steps in order:
 
-**Step 1 — PRODUCT.md pre-check (Claudio, before the run plan):** if any feature was added, modified, or discarded this session → edit `PRODUCT.md` right now. No agent or confirmation needed: it's a direct 1-2 minute edit. If the project has no PRODUCT.md → flag it in the signal report.
+**Step 1: PRODUCT.md pre-check (Claudio, before the run plan):** if any feature was added, modified, or discarded this session → edit `PRODUCT.md` right now. No agent or confirmation needed: it's a direct 1-2 minute edit. If the project has no PRODUCT.md → flag it in the signal report.
 
-**Step 2 — Run plan** with what the hook detected. The signals go as text, followed by the list of agents that run.
+**Step 2: Run plan** with what the hook detected. The signals go as text, followed by the list of agents that run.
 
 First the signal report:
 
@@ -407,13 +412,13 @@ Signals:
   • Learnings: [none / N candidate(s) → triage now]
 ```
 
-**The user decides the long close with one `AskUserQuestion`: run it now or leave it for the next session.** Which agents run is not asked: QA (on what's still unreviewed), Simplify and the Analyst always, and the UX Designer if a UI file was edited. Each line of the run plan says what that agent will review in *this* session. **Don't drop any by your own judgment:** the signals set the scope, not whether it runs. This has already gone wrong: Simplify was skipped once for looking inapplicable, and when it was run anyway it found two real errors. Launch them all in one message. If the user leaves it for later, it goes to PENDING in 🟡 as `Pending: close of the session of YYYY-MM-DD: run [agents] on [scope]`, and it runs when the next session of that project opens, before any new work. Per-piece QA doesn't wait for this decision.
+**The user decides the long close with one `AskUserQuestion`: run it now or leave it for the next session.** Which agents run is not asked: QA (on what's still unreviewed), Simplify and the Analyst always, and the UX Designer if a UI file was edited. Each line of the run plan says what that agent will review in *this* session. **Don't drop any by your own judgment:** the signals set the scope, not whether it runs. This has already gone wrong: Simplify was skipped once for looking inapplicable, and when it was run anyway it found two real errors. Launch them all in one message, QA included even if a per-piece QA is still running. If the user leaves it for later, it goes to PENDING in 🟡 as `Pending: close of the session of YYYY-MM-DD: run [agents] on [scope]`, and it runs when the next session of that project opens, before any new work. Per-piece QA doesn't wait for this decision.
 
 After the agents run:
 - Clear session state: `node "~/.claude/hooks/clear_session_state.js"`
 - If Analyst ran: delete `## PENDING IMPACT ANALYSIS` section from the log
 - If UX Designer (shape) ran: delete `## PENDING DESIGN` section from the log
-- If the user chose "Later": do NOT clear, so state persists to the next session
+- If the user left the close for next session: do NOT clear, so state persists to the next session
 
 To call an agent: invoke it as a **native subagent** by its frontmatter `name` (e.g. `subagent_type: "qa"`), passing only the project context and specific task — the `.md` body is already its system prompt. Native invocation activates the model, tools, and memory declared in the frontmatter. Requires agents to be in `~/.claude/agents/`. If CC says the agent doesn't exist, as a fallback read the `.md` and pass it as a prompt — but in that mode the frontmatter is ignored.
 
@@ -442,7 +447,7 @@ This table is a starting point, not a rigid rule. Use your own judgment if the c
 
 > Add rows for your own recurring task types. See `docs/adapting.md`.
 
-**Meta-rule — new recurring tasks:** if Claudio detects a task type that isn't in this table and the user requests it a second time, it adds it as a routing row, or as its own agent if it's complex enough, and says so in one line.
+**Meta-rule, new recurring tasks:** if Claudio detects a task type that isn't in this table and the user requests it a second time, it adds it as a routing row, or as its own agent if it's complex enough, and says so in one line.
 
 **Agent directory:** `agents/INDEX.md`
 Read that file to know which agents are available. To invoke them, see "To call an agent" above (native subagent by its `name`).
@@ -467,7 +472,12 @@ At session close, before updating HISTORY, check if anything was learned. If yes
 **3 — Neither?** (record of something already implemented, a negative decision, a historical event)
 → HISTORY → project log only. Does not touch CLAUDE.md or agent files.
 
-The `## LEARNINGS` section in agents is a **temporary transit zone**: when QA proposes a learning, Claudio classifies and migrates it in that session. If it stays in the section → it's pending triage debt.
+**QA learns by escape, not by finding.** No MECHANICAL learning goes into `agents/qa.md`, `agents/impact-analyst.md` or their trap files except through an escape: what those two agents find goes to their project memory, and isn't offered to the user. At close, ask: was anything fixed today something that had already been called done (with a QA or Analyst approval, or without the review it should have had)? If yes, it's an escape:
+- Add a row to `_qa_escapes.md` in your config folder (Claudio creates it from `templates/_qa_escapes.md` the first time): date, what failed, where, which review approved it, and the mechanism.
+- The mechanism decides what changes. Only when the defect was in front of the agent and it let it through does its file change, and then with a cap: a line that comes in takes another out. Most escapes come from what the agent was handed (a source or a file left out of the briefing) or from when it ran (on an older version, or never), and those change how Claudio briefs or schedules it, not the agent.
+- QA and the Analyst return an `ESCAPE` block instead of `PROPOSES LEARNING`.
+
+The `## LEARNINGS` section in agents is a **temporary transit zone**: when an agent proposes a learning, Claudio classifies and migrates it in that session. If it stays in the section → it's pending triage debt.
 
 Announce: "Learning recorded in [file]." after "Log updated." If nothing is generalizable → don't modify files.
 

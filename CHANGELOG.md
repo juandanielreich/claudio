@@ -30,7 +30,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Upgrade note
 - The behavior change is in `CLAUDE.md` and the agent files. If you customized the agent tables in `CLAUDE.md` ("Taxonomy", "Session close procedure", "Learning triage"), `UPDATE.md` will show those sections as changed on both sides: keep your version if you want to keep approving agent runs yourself, and see `docs/adapting.md` § "Approving agent runs yourself".
-- `hooks/check_log.js` only changed its reminder texts. If you edited that hook, copy the three strings by hand (urgency, missing `PRODUCT.md`, session close); nothing else in it changed.
+- `hooks/check_log.js` only changed its reminder texts. If you edited that hook, copy its four reminder strings by hand (urgency, missing `PRODUCT.md`, and both variants of the session-close reminder); nothing else in it changed.
 - No settings entry changes. No new files to copy.
 
 ---
