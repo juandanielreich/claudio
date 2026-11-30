@@ -28,15 +28,16 @@ The intelligence of "when to use which agent" lives in CLAUDE.md, not in the scr
 ## Taxonomy
 
 ### Pre-action agents
-Called **before** doing something. Whether to block the work is the user's decision. Items accumulate in the log to avoid interrupting the flow.
+Called **before** doing something, without asking: which agent runs is a technical choice, so Claudio makes it and announces it in one line (`CLAUDE.md`, "Technical choices aren't asked"). The Analyst's items accumulate in the log to avoid interrupting the flow.
 
-**Pattern:**
+**Pattern (Impact Analyst):**
 1. Claudio detects the intent (before acting)
-2. Asks the user through `AskUserQuestion`: analyze now, or accumulate?
-3. If "accumulate" → writes item in the corresponding section of `_claude_log.md`
-4. Hook `check_log.js` detects the section and reminds on each message
-5. When the user gives the OK (or at session close) → agent runs with all accumulated items
-6. After running → delete that section from the log
+2. Writes the item in `## PENDING IMPACT ANALYSIS` of `_claude_log.md` and says so in one line
+3. Hook `check_log.js` detects the section and reminds on each message
+4. At session close (or earlier, if the user asks) → the agent runs with all accumulated items
+5. After running → delete that section from the log
+
+The UX Designer's shape runs right away, before building; only the taste questions it asks go to the user.
 
 **Current pre-action agents:**
 - **Impact Analyst** → section `## PENDING IMPACT ANALYSIS`
@@ -48,15 +49,14 @@ Ask: "Does calling it after the work is done make sense?" If no (because it's al
 ---
 
 ### Post-action agents
-Called **after** the work is done, at session close. They don't interrupt the flow. Always proposed — no judgment about whether they "apply" or not.
+Called **after** the work is done, at session close. They don't interrupt the flow. They always run: no judgment about whether they "apply" or not.
 
 **Pattern:**
 1. Hook `detect_significant_event.js` accumulates signals in session state (`claude_session_${hash}.json`)
 2. Hook `check_log.js` injects the signal summary into each message
-3. At session close → Claudio presents a batched proposal with all applicable agents
-4. User responds (A/B/C/D/E)
-5. Selected agents run
-6. State is cleared: `node "~/.claude/hooks/clear_session_state.js"`
+3. At session close → Claudio shows the run plan (signals, and the agents that run) and asks one thing: run the long close now or next session
+4. The agents run
+5. State is cleared: `node "~/.claude/hooks/clear_session_state.js"`
 
 **Current post-action agents:**
 - **QA** → signal: any file edited in the session (process adapts its lens based on the type of work). It also runs per piece: when a piece is done, Claudio launches it in the background on a fixed snapshot of that piece (see "QA per piece" in `CLAUDE.md`)
@@ -69,21 +69,21 @@ Ask: "Does this agent verify something that was already done?" If yes → post-a
 ---
 
 ### Why there are no file thresholds
-Projects are heterogeneous: some have 40 React components, others are a single HTML file. A threshold of "3 files edited" fails for single-file projects. The correct rule is: **any edit activates the signal**. The user decides in the batched proposal whether the agent is needed.
+Projects are heterogeneous: some have 40 React components, others are a single HTML file. A threshold of "3 files edited" fails for single-file projects. The correct rule is: **any edit activates the signal**, and the signal sets what the agent reviews, not whether it runs.
 
 ---
 
 ## The cross-session accumulation mechanism
 
 Session state (`claude_session_${hash}.json`) persists in the temp directory between sessions. It's not deleted automatically. It's only deleted when:
-- The user responds to the batched proposal and agents run
+- The session close runs its agents
 - The user explicitly asks to clear the state
 
 The `## PENDING IMPACT ANALYSIS` section in the log also persists between sessions (it lives in the log). It's deleted manually after the Analyst runs.
 
 **Sprint + review flow:**
-- Sprint (multiple sessions): work fast, accumulate signals
-- Review moment: respond "A" to the proposal → all agents run with the full picture
+- Sprint (multiple sessions): work fast, accumulate signals; a close left for later goes to PENDING
+- Review moment: the next session runs the pending close first, with the full picture
 
 ---
 
@@ -103,7 +103,7 @@ Every code project must have a `PRODUCT.md` in its root. It's the document that 
 
 **Who updates it:** Claudio, when it detects a product change (new feature, modified flow, scope decision).
 
-**When its absence is detected:** At session start in a code project. Claudio mentions the absence once per project and offers to create it. If the user says "later", it won't ask again in that session.
+**When its absence is detected:** At session start in a code project. Claudio creates it with the Architect once per project, after finishing the requested task, and announces it.
 
 **What it contains (minimum structure):**
 - What the product is and who uses it
@@ -173,11 +173,11 @@ A rule written at the top of an agent's `.md` competes, at delivery time, agains
    Yes → PRE-ACTION
      → Does it need to accumulate items between actions?
        Yes → Add section to log, update check_log.js to detect it
-       No → Direct question to user when intent is detected
+       No → Run it when the intent is detected, and announce it in one line
    No → POST-ACTION
      → Is the activation signal binary (happened or not)?
        Yes → Auto-call (like Deploy & Infra)
-       No → Batched proposal at session close
+       No → Run plan at session close
 
 2. Does the current hook already detect the signal?
    Yes → Only add to CLAUDE.md and INDEX.md
@@ -199,11 +199,11 @@ A rule written at the top of an agent's `.md` competes, at delivery time, agains
 
 ---
 
-## Batched proposal format (at session close)
+## Run plan format (at session close)
 
-**PRODUCT.md pre-check (Claudio, before the proposal):** if any feature was added, modified, or discarded this session → update `PRODUCT.md` right now. No agent needed — Claudio edits it directly. It's a 1-2 minute edit.
+**PRODUCT.md pre-check (Claudio, before the run plan):** if any feature was added, modified, or discarded this session → update `PRODUCT.md` right now. No agent needed: Claudio edits it directly. It's a 1-2 minute edit.
 
-Two parts: the detected signals as a text report, then the choice through `AskUserQuestion` with `multiSelect: true` — one option per agent whose trigger fired. **The exact format lives in `CLAUDE.md` → "Session close procedure" and is not restated here.** It used to be, in three separate files, and all three were still showing a five-option menu months after the real one had grown to seven. A design doc describes the mechanism; the operative format has one home.
+Two parts: the detected signals as a text report, then the agents that run, each with what it will review; the only question is whether the long close runs now or next session. **The exact format lives in `CLAUDE.md` → "Session close procedure" and is not restated here.** It used to be, in three separate files, and all three were still showing a five-option menu months after the real one had grown to seven. A design doc describes the mechanism; the operative format has one home.
 
 ---
 
@@ -246,7 +246,7 @@ QA and Impact Analyst have `memory: project`. CC creates `.claude/agent-memory/<
 
 ### Auto-dispatch and Claudio's timing control
 
-CC can auto-delegate to a subagent when a task matches its `description`. This would conflict with Claudio's taxonomy (pre/post-action, batched proposal at close). Mitigation: **every `description` includes "do NOT auto-invoke proactively"** and describes invocation as manual by Claudio.
+CC can auto-delegate to a subagent when a task matches its `description`. This would conflict with Claudio's taxonomy (pre/post-action, run plan at close). Mitigation: **every `description` includes "do NOT auto-invoke proactively"** and describes invocation as manual by Claudio.
 
 No auto-dispatch cases reported since implementation (2026-06-13). If in the future any agent auto-fires, harden its `description`. Note: subagents are loaded at session start — any change to `description` requires restarting CC.
 
@@ -268,4 +268,5 @@ No auto-dispatch cases reported since implementation (2026-06-13). If in the fut
 | 2026-06-13 | Agents in `~/.claude/agents/` with symlink/copy from config | Single versioned source; agents are visible across all projects |
 | 2026-06-15 | PRODUCT.md as project reference anchor | Established standard (Spec-Driven Development): QA can verify the full project without depending on session context. Architect (Existing project documentation) creates it retroactively for existing projects |
 | 2026-09-29 | QA per piece, in the background, on a fixed snapshot (a commit, or a copy in the scratchpad where there's no git), one QA at a time | Supersedes the 2026-06-15 discarded trigger: it fires on a finished piece, not on natural language, and runs in the background without interrupting. Measured in the original system: 30 of the 31 errors caught in client material came from the one project where QA ran deliverable by deliverable, and 7 of 29 postponed close reviews never ran |
+| 2026-10-09 | Technical choices aren't asked: agents run on their signal and Claudio announces it in one line; the session close asks only "now or next session" | The user was being asked which agents to run, whether to analyze now or accumulate, whether to create a PRODUCT.md. Those are questions the person approving often can't evaluate, so the question became a formality that interrupted every block of work. Business, taste, priority and anything outward or irreversible are still asked |
 | 2026-07-15 | Strategist as a separate agent, before the Architect | The Architect jumps to a single technical solution by design; a framing layer (what/why, functionality alternatives) free of stack bias was missing. Separating them keeps the Strategist non-technical |

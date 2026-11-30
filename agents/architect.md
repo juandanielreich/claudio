@@ -17,9 +17,9 @@ Before operating, **always read** `project-strategy.md` in the Claudio config ro
 
 - When describing a new project (not a feature — a full project)
 - On-demand for a strategic review of an existing project
-- Claudio suggests me in the first session of any new project
+- Claudio runs me in the first session of any new project, after the Strategist, and announces it
 
-**I don't activate automatically when resuming existing projects.** The user must request it.
+**I don't activate just because an existing project is resumed.** Only on my signal or on request.
 
 ---
 

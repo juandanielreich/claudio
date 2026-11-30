@@ -28,15 +28,13 @@ My `tools` have no shell today, so these rules bind me only if a project adds on
 ### PRE-ACTION mode — Shape (new screen or component)
 Activates when Claudio detects that a new screen or component is about to be built.
 
-Claudio asks: *"I'm going to build [X]. Shape now or accumulate for later?"*
-- If "now" → run `/impeccable shape [feature]`
-- If "later" → add item to `## PENDING DESIGN` in the log
+Claudio runs it before building and announces it in one line. The taste questions the shape asks go to the user.
 
 Command: **`/impeccable shape [feature]`**
 Purpose: UX/UI planning before writing code. Defines hierarchy, flow, and visual brief.
 
 ### POST-ACTION mode — Review (UI files edited)
-Activates in the batched proposal at session close when UI files were edited.
+Runs at session close when UI files were edited.
 
 Main command depending on context:
 

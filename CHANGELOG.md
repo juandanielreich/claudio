@@ -13,6 +13,28 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.31.0] - 2026-11-30
+
+### Changed
+- **Technical choices aren't asked: Claudio makes them and announces them in one line** (`CLAUDE.md`, new rule under "Answering"). Which agent runs, whether a technical learning goes in, where a file lives: Claudio decides and says so, and a "no" from you stops it. You're still asked about business, taste, priority, anything that goes outward or can't be undone, and whether the long session close runs now or next session. Everything that used to ask was rewritten to match:
+  - Pre-action: the Impact Analyst's items are noted in the log with a one-line notice and run at close (no more "analyze now or accumulate?"); the UX Designer's shape runs before building.
+  - Session close: QA, Simplify and the Analyst always run, the UX Designer when a UI file changed. The only question is "now or next session"; "later" becomes a 🟡 PENDING item that runs first thing next session. The `multiSelect` menu is gone.
+  - On-demand agents with a proactive trigger (Strategist, Architect, Production Auditor, strategic review, missing `PRODUCT.md`) run on their signal and are announced, instead of being suggested.
+  - `PROPOSES LEARNING`, a new recurring task type and a new agent are triaged or created and announced; `_proposal_` files are only for changes to how you're treated or to business rules.
+  - Touched: `CLAUDE.md`, `agents/ARCHITECTURE.md`, `agents/README.md`, `agents/INDEX.md`, `agents/architect.md`, `agents/strategist.md`, `agents/ux-designer.md`, `README.md`, `docs/how-it-works.md`, and the reminder texts in `hooks/check_log.js`. `docs/adapting.md` has a new section, "Approving agent runs yourself", for anyone who prefers the old behavior.
+- **Memory vs log** (`CLAUDE.md`): a project's state, pending items and decisions go in its log; memory holds your corrections about how to work, the global ones in your config's memory and the per-project ones in that project's memory. It used to say memory was only for global preferences.
+- **The `Done:` / `Next step:` closing lines** now also apply to a reply that leaves an action, not only to one that changed something.
+
+### Added
+- **Rule "Code with escapes"** (`CLAUDE.md`, Rules always active): code with `\b`, `\d`, `\s` or `\r\n` is written with `Edit`/`Write`, never through a Python or Bash heredoc, a `sed` string or a script that builds it as a string. A `\b` in a plain Python string turns into an invisible backspace and the regex silently stops matching.
+
+### Upgrade note
+- The behavior change is in `CLAUDE.md` and the agent files. If you customized the agent tables in `CLAUDE.md` ("Taxonomy", "Session close procedure", "Learning triage"), `UPDATE.md` will show those sections as changed on both sides: keep your version if you want to keep approving agent runs yourself, and see `docs/adapting.md` § "Approving agent runs yourself".
+- `hooks/check_log.js` only changed its reminder texts. If you edited that hook, copy the three strings by hand (urgency, missing `PRODUCT.md`, session close); nothing else in it changed.
+- No settings entry changes. No new files to copy.
+
+---
+
 ## [2.30.0] - 2026-11-23
 
 ### Added

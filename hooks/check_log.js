@@ -52,7 +52,7 @@ process.stdin.on('end', () => {
   const promptLower = userPrompt.toLowerCase()
   const hasUrgency = URGENCY_KEYWORDS.some(kw => promptLower.includes(kw))
   if (hasUrgency) {
-    messages.push('⚠ User used an urgency signal ("critical", "urgent", "must not fail", etc.). BEFORE implementing any change: call the Impact Analyst. If the scope is architectural, also suggest the Architect.')
+    messages.push('⚠ User used an urgency signal ("critical", "urgent", "must not fail", etc.). BEFORE implementing any change: call the Impact Analyst. If the scope is architectural, also run the Architect and announce it in one line.')
   }
 
   // --- Pending section checks in the log ---
@@ -99,7 +99,7 @@ process.stdin.on('end', () => {
 
   // --- PRODUCT.md check — once per session ---
   if (!fs.existsSync(path.join(projectPath, 'PRODUCT.md')) && !state.productMdMentioned) {
-    messages.push('PRODUCT.md does not exist in this project. Mention to the user once: "This project has no PRODUCT.md. Should we create it now (5 min with the Architect) or later?" — don\'t repeat this session.')
+    messages.push('PRODUCT.md does not exist in this project. After finishing the requested task, create it with the Architect (Existing project documentation) and announce it in one line. Once per project.')
     state.productMdMentioned = true
     stateChanged = true
   }
@@ -123,8 +123,8 @@ process.stdin.on('end', () => {
 
     const productMdExists = fs.existsSync(path.join(projectPath, 'PRODUCT.md'))
     const closeSteps = productMdExists
-      ? 'At session close: (1) check if PRODUCT.md needs updating. (2) Batched agent proposal before HISTORY. (3) Clear state: node ~/.claude/hooks/clear_session_state.js'
-      : 'At session close: present batched agent proposal before writing HISTORY. Then clear state: node ~/.claude/hooks/clear_session_state.js'
+      ? 'At session close: (1) check if PRODUCT.md needs updating. (2) Run plan before HISTORY: QA, Simplify and the Analyst always, the UX Designer if UI changed; ask only "now or next session". (3) Clear state: node ~/.claude/hooks/clear_session_state.js'
+      : 'At session close: run plan before writing HISTORY (QA, Simplify and the Analyst always, the UX Designer if UI changed; ask only "now or next session"). Then clear state: node ~/.claude/hooks/clear_session_state.js'
 
     messages.push(`Session state: ${parts.join(' | ')}. ${closeSteps}`)
   } else if (state.gitCommitted === false) {

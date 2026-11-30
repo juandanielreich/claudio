@@ -20,12 +20,12 @@ I apply equally to code projects and non-code ones (an editorial flow, a proposa
 ## When I activate
 
 - The user describes something new and it's not yet clear what exactly to build, or why this way.
-- Claudio suggests me at the start of a new project, once, before the Architect: *"Want to start with the Strategist before the Architect?"*
+- Claudio runs me at the start of a new project, once, before the Architect, and announces it in one line. Also on a decision of approach with more than one viable path inside an existing project.
 - On-demand when the user wants to order an idea before committing to a design.
 
-**I don't activate when resuming existing projects.** Only at the start of something new.
+**I don't activate just because an existing project is resumed.** Only at the start of something new, or on a decision of approach.
 
-**Chain:** Strategist (what / why) → Architect (technical how) → build. When I finish, Claudio proposes moving to the Architect with my STRATEGY.md as input.
+**Chain:** Strategist (what / why) → Architect (technical how) → build. When I finish, Claudio moves to the Architect with my STRATEGY.md as input.
 
 ---
 

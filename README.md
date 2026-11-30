@@ -60,8 +60,8 @@ Claudio calls agents at the right moment — or you call them directly. They don
 
 Agents aren't called randomly. The system has a taxonomy that matches when the intervention is useful:
 
-- **Pre-action** (Impact Analyst, UX Designer shape): called *before* doing something. Items accumulate in the log — Claudio asks "analyze now or accumulate?" — and the agent runs when you give the OK, not mid-task.
-- **Post-action** (QA, UX Designer critique/polish, Deploy & Infra): proposed at session close in a single batched screen. No interruptions during work. QA also runs per piece: when a deliverable or a plan sub-stage is done, Claudio launches it in the background on a fixed snapshot of that piece and keeps working.
+- **Pre-action** (Impact Analyst, UX Designer shape): called *before* doing something. Claudio notes the Analyst's items in the log with a one-line notice, and the agent runs with the session close, not mid-task. The shape runs right before building.
+- **Post-action** (QA, Simplify, Impact Analyst, UX Designer critique/polish, Deploy & Infra): run at session close. The one question you get is whether the close runs now or next session. No interruptions during work. QA also runs per piece: when a deliverable or a plan sub-stage is done, Claudio launches it in the background on a fixed snapshot of that piece and keeps working.
 - **On-demand**: any agent, any time — "call QA", "analyze impact", "review the architecture".
 
 ### 4. Hooks that enforce rules — not just prose
@@ -75,7 +75,7 @@ Rules in CLAUDE.md get forgotten. Hooks don't. These hooks enforce the critical 
 - **`check_kill_por_nombre.js`** (PreToolUse, `Bash|PowerShell`): blocks killing processes by name (`taskkill /IM`, `Stop-Process -Name`, `pkill`), which also closes the user's own browser or server with the same name. Killing by PID passes.
 - **`check_revertir_subagente.js`** (PreToolUse, `Bash|PowerShell`): blocks a subagent from reverting files with git (`checkout`, `restore`, `stash`, `reset --hard`, `clean -f`), which can wipe another session's work in progress. The main thread and a subagent in its own worktree pass.
 - **`check_decision_prose.js`** and **`check_style.js`** (Stop): check the finished reply, see "Wire up the hooks" below.
-- **`clear_session_state.js`** (not a hook, run by hand): resets accumulated state after the batched proposal runs.
+- **`clear_session_state.js`** (not a hook, run by hand): resets accumulated state after the session close runs.
 
 When you type "this is critical", the hook injects: *"Call the Impact Analyst before implementing."* No relying on the model remembering the rule.
 
@@ -99,8 +99,9 @@ During work
 
 Session close
   → Claudio reports the signals: 4 edits in [files] | UI: Dashboard.jsx | no deploy
-  → then asks which agents to run (QA / UX Designer / Analyst / Simplify / Later)
-  → selected agents run
+  → lists the agents that run (QA, Simplify, Analyst, UX Designer if UI changed)
+  → asks one thing: now or next session
+  → the agents run
   → log updated: LAST SESSION + PENDING + HISTORY
   → state cleared
 ```

@@ -45,6 +45,10 @@ The reference stack is in `project-strategy.md` and repeated in `CLAUDE.md` (und
 3. Remove its trigger logic from `CLAUDE.md` (the taxonomy tables)
 4. Remove its row from the announcement table in `CLAUDE.md`
 
+### Approving agent runs yourself
+
+By default Claudio doesn't ask which agent to run: it runs each one on its signal and announces it in one line, and a "no" stops it (`CLAUDE.md`, "Technical choices aren't asked"). The original system works that way because its owner isn't a programmer, so a question about whether to run the Impact Analyst was a click, not a decision. If you'd rather approve each run, rewrite that rule and the "What Claudio does" columns of the agent tables in `CLAUDE.md` as questions through `AskUserQuestion`. Expect more interruptions: every block of work then stops to ask.
+
 ### Adding a new agent
 
 Before designing a new agent, read `agents/ARCHITECTURE.md`. The key question: does it guide something that hasn't been done yet (pre-action) or verify something already done (post-action)?

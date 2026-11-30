@@ -15,11 +15,11 @@ Claudio ships with 6 specialized agents. Each is a Markdown file with YAML front
 
 ## Taxonomy
 
-**Pre-action agents** are called *before* doing something — when the cost of fixing a mistake afterward is high. Items accumulate in `_claude_log.md` and the agent runs when you're ready.
+**Pre-action agents** are called *before* doing something, when the cost of fixing a mistake afterward is high. The Analyst's items accumulate in `_claude_log.md` and it runs with the session close.
 
-**Post-action agents** are proposed at session close in a single batched screen. They don't interrupt the work.
+**Post-action agents** run at session close; the only question is whether the close runs now or next session. They don't interrupt the work.
 
-**On-demand agents** are available any time — Claudio also *suggests* them (doesn't launch) when it detects the right signal.
+**On-demand agents** are available any time, and Claudio also runs them when it detects the right signal, announcing it in one line. A "no" stops it.
 
 ## Adding a new agent
 

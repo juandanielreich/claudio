@@ -16,7 +16,7 @@ No custom servers, no databases, no build steps. It's configuration files all th
 
 - **Session start**: read `_claude_log.md`, introduce itself with a one-line summary
 - **During work**: detect urgency keywords, update the log on decisions, track if files changed
-- **Session close**: present the batched agent proposal, update the log, clear state
+- **Session close**: show the run plan and run the agents, update the log, clear state
 
 The key insight: everything that would be "in the model's head" is instead written down. The log is the memory. The agents are the specialization. The hooks are the enforcement.
 
@@ -104,9 +104,9 @@ The state accumulates:
 - `gitCommitted`: boolean
 - `productMdMentioned`: boolean (to avoid repeating the PRODUCT.md reminder)
 
-This state persists between CC sessions. It's only cleared when you run `clear_session_state.js` after the batched proposal.
+This state persists between CC sessions. It's only cleared when you run `clear_session_state.js` after the session close runs its agents.
 
-## The batched proposal at session close
+## The run plan at session close
 
 At the end of a session, Claudio presents:
 
@@ -122,9 +122,9 @@ Signals:
   • Learnings: none
 ```
 
-Then the choice itself arrives as an `AskUserQuestion` — pick any combination of QA, UX Designer, Analyst and Simplify, or "Later". The exact option list lives in `CLAUDE.md` → "Session close procedure"; this page won't restate it, because three copies of that menu once drifted out of sync with the real one for months.
+Then the agents that run, each with what it will review, and one question: run the long close now or next session. The exact rules live in `CLAUDE.md` → "Session close procedure"; this page won't restate them, because three copies of the old close menu once drifted out of sync with the real one for months.
 
-The signals come from the session state file. Claudio offers every agent without judgment — no "this doesn't apply". The user decides.
+The signals come from the session state file. They set what each agent reviews, not whether it runs: no "this doesn't apply".
 
 ## PRODUCT.md as project anchor
 
