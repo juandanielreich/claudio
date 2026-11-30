@@ -13,7 +13,7 @@ An escape is a defect found in something that had already been called done: with
 | Wrong moment | The agent ran on an older version, or never ran | When Claudio launches it, not the agent |
 | Environment | Something only the real environment shows (another machine, production data) | Nothing in the agents; note it in the project log |
 
-**Cap:** decide a line count for `agents/qa.md` plus its traps, and another for the Analyst, the day you start this register (`cat agents/qa.md agents/qa-traps/*.md | wc -l`). An "in front of it" escape that adds a line takes another out.
+**Cap:** decide a line count for `agents/qa.md` plus its traps, and another for the Analyst, the day you start this register (from your config folder: `cat agents/qa.md | wc -l`, plus any `agents/qa-traps/*.md` you add later). An "in front of it" escape that adds a line takes another out.
 
 ## Escapes
 

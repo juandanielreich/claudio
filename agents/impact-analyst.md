@@ -1,6 +1,6 @@
 ---
 name: impact-analyst
-description: Analyzes what breaks before deleting or refactoring components, files, or functions. Invoked by Claudio (orchestrator) with the accumulated items at session close, before acting on an urgency signal, or on-demand. Do NOT auto-invoke proactively — Claudio controls timing.
+description: Analyzes what breaks before deleting or refactoring components, files, or functions. Invoked by Claudio (orchestrator) with the accumulated items at session close, before acting on an urgency signal, or on-demand. Do NOT auto-invoke proactively: Claudio controls timing.
 model: sonnet
 memory: project
 tools: Read, Grep, Glob, Bash, Write, Edit
