@@ -238,7 +238,7 @@ function record(results, check) {
     fs.writeFileSync(path.join(dir, 'PRODUCT.md'), '# product\n')
     return dir
   }
-  const hook =(file, dir, payload) => spawnSync('node', [path.join(HOOKS_DIR, file)], { cwd: dir, input: JSON.stringify(payload), encoding: 'utf8' }).stdout || ''
+  const hook = (file, dir, payload) => spawnSync('node', [path.join(HOOKS_DIR, file)], { cwd: dir, input: JSON.stringify(payload), encoding: 'utf8' }).stdout || ''
   const readState = dir => { try { return JSON.parse(fs.readFileSync(stateFile(dir), 'utf8')) } catch (_) { return {} } }
 
   const mem = project('state-memory')

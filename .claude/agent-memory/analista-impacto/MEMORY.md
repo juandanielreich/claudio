@@ -1,1 +1,0 @@
-- [Acoplamientos de UPDATE tras 2.31.0](project_update_231_acoplamientos.md): check viejo tumba check_comandos, _lib_deploy mudo, placeholder en settings, 2A sin CHANGELOG

@@ -16,10 +16,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [2.31.1] - 2026-11-30
 
 ### Fixed
-- **`UPDATE.md` didn't carry the 2.31.0 hook recipe into the three-way merge.** Step 2A never read the CHANGELOG, so its "recopy together" note was out of its path, and a "keep theirs" on one customized command check (say, `check_kill_por_nombre.js` from 2.30.0) left a file that throws on every `pkill` and takes the other two checks down. "Before either merge" now has a rule for files that move together (never "keep theirs": take upstream and re-apply the user's change), tells the agent to read every intermediate upgrade note in Step 2A too, and to grep the user's own hooks for `_lib_comandos`.
+- **`UPDATE.md` didn't carry the 2.31.0 hook recipe into the three-way merge.** Step 2A never read the CHANGELOG, so its "recopy together" note was out of its path, and a "keep theirs" on one customized command check (say, `check_kill_por_nombre.js` from 2.30.0) left a file that throws on every Bash or PowerShell command and takes the other two checks down. "Before either merge" now has a rule for files that move together (never "keep theirs": take upstream and re-apply the user's change), tells the agent to read every intermediate upgrade note in Step 2A too, and to grep the user's own hooks for `_lib_comandos`.
 - **The command-check entry of `settings.json` is merged by hand:** the real config path instead of the `<PATH_TO_CONFIG>` placeholder, the user's other hooks in those groups kept, and a question before registering `check_comandos.js` if one of the three old entries was missing on purpose.
 - **`_lib_deploy.js` and `templates/` are named as new files to copy.** Without `_lib_deploy.js`, `detect_significant_event.js` stopped detecting commits and deploys with only a stderr line nobody sees.
-- **`INSTALL.md` Step 4 runs `check_comandos.js` and `detect_significant_event.js` with a real payload too.** With `'{}'` they exit before loading their libraries, so a missing lib passed the check.
+- **`INSTALL.md` Step 4 runs `check_comandos.js` and `detect_significant_event.js` with a real payload too.** With `'{}'`, `detect_significant_event.js` exits before loading its libraries, so a missing lib passed the check; and only a real command makes `check_comandos.js` load an old check mixed in with the new libraries.
 
 ### Upgrade note
 - Docs only (`UPDATE.md`, `INSTALL.md`, `CHANGELOG.md`). Nothing to copy into your config. If you're updating from 2.30.0 or earlier, this is the `UPDATE.md` to follow.

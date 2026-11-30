@@ -1,0 +1,1 @@
+- [UPDATE couplings after 2.31.0](project_update_231_couplings.md): an old check takes check_comandos down, silent _lib_deploy, settings placeholder, 2A without the CHANGELOG
