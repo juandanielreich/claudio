@@ -1,5 +1,7 @@
 // Test suite for the write-side hooks (check_escritura.js and the two checks it
-// dispatches: check_hardcoded_paths.js and check_no_emdash.js).
+// dispatches: check_hardcoded_paths.js and check_no_emdash.js), for what a missing file
+// does to that dispatcher, and for the session state detect_significant_event.js keeps
+// (edits, agent memory, and the commit, build and deploy events it reads from commands).
 //
 // Each case is piped end-to-end through check_escritura.js, exactly as Claude Code
 // runs it in production: a JSON payload on stdin, and a block decision (or nothing)
@@ -89,7 +91,11 @@ c('dist followed by .. does not exempt an em dash', { tool_name: 'Write', tool_i
 // the temp directory, or the temp directory without the `scratchpad` segment, still blocks.
 c('the session scratchpad passes', { tool_name: 'Write', tool_input: { file_path: path.join(os.tmpdir(), 'claude', 'C--project', 'session-1', 'scratchpad', 'probe.js'), content: 'const p = "' + winUser('someone') + '"' } }, 'pass', 'paths')
 c('a scratchpad outside the temp directory still blocks', { tool_name: 'Write', tool_input: { file_path: path.join(os.homedir(), 'dev', 'x', 'claude', 'p', 's', 'scratchpad', 'a.js'), content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'paths')
-c('the temp directory without scratchpad still blocks', { tool_name: 'Write', tool_input: { file_path: path.join(os.tmpdir(), 'claude', 'C--project', 'a.js'), content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'paths')
+// The exemption looks at the normalized path too: a `..` that climbs out of the scratchpad
+// doesn't exempt the file (2.30.0 looked at the raw path and let it through). Joined with
+// path.sep, not path.join, so the `..` reaches the hook unresolved.
+c('a .. that climbs out of the scratchpad is not exempt', { tool_name: 'Write', tool_input: { file_path: [os.tmpdir(), 'claude', 'C--project', 'session-1', 'scratchpad', '..', '..', '..', '..', 'escape.js'].join(path.sep), content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'paths')
+c('the temp directory without scratchpad still blocks',{ tool_name: 'Write', tool_input: { file_path: path.join(os.tmpdir(), 'claude', 'C--project', 'a.js'), content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'paths')
 
 // ---- check_no_emdash ----
 c('em dash in new .md', { tool_name: 'Write', tool_input: { file_path: '/tmp/n1.md', content: 'text ' + EM + ' dash' } }, 'block', 'emdash')
@@ -158,6 +164,14 @@ for (const f of fs.readdirSync(HOOKS_DIR)) {
   if (f.endsWith('.js') && f !== '_lib_text.js') fs.copyFileSync(path.join(HOOKS_DIR, f), path.join(NOLIB, f))
 }
 c('missing _lib_text.js: the path check still blocks', { tool_name: 'Write', tool_input: { file_path: '/tmp/nolib.js', content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'dispatcher', path.join(NOLIB, 'check_escritura.js'))
+// A missing check file: the other check keeps blocking (what the missing one is reported as
+// is tested in "missing files" below).
+const NOCHECK = path.join(TMP, 'hooks-without-emdash')
+fs.mkdirSync(NOCHECK)
+for (const f of fs.readdirSync(HOOKS_DIR)) {
+  if (f.endsWith('.js') && f !== 'check_no_emdash.js') fs.copyFileSync(path.join(HOOKS_DIR, f), path.join(NOCHECK, f))
+}
+c('missing check_no_emdash.js: the path check still blocks', { tool_name: 'Write', tool_input: { file_path: '/tmp/nocheck.js', content: 'const p = "' + winUser('someone') + '"' } }, 'block', 'dispatcher', path.join(NOCHECK, 'check_escritura.js'))
 
 c('empty payload -> pass', {}, 'pass', 'dispatcher')
 c('no tool_name -> pass', { tool_input: { file_path: '/tmp/a.js', content: 'x' } }, 'pass', 'dispatcher')
@@ -230,6 +244,90 @@ for (const t of cases) {
   for (const dir of [mem, code, fresh]) { try { fs.unlinkSync(stateFile(dir)) } catch (_) {} }
   for (const [name, ok] of results) {
     const t = { name, check: 'state', expect: 'true', got: String(ok) }
+    if (ok) pass++; else { fail++; failures.push(t) }
+    cases.push(t)
+    evidence.push({ ...t, ok })
+  }
+}
+
+// ---- missing files: what an update that forgets one does to check_escritura.js ----
+// No row may pass silently. A missing check, or a lib only checks use, is reported in the
+// model's context (and the other check keeps blocking, tested above). A missing file the
+// dispatcher itself needs makes the hook exit with code 1, which Claude Code shows as a
+// hook error on every write.
+{
+  const results = []
+  const copyWithout = drop => {
+    const dir = path.join(TMP, 'without-' + drop.replace(/\W/g, '_'))
+    fs.mkdirSync(dir)
+    for (const f of fs.readdirSync(HOOKS_DIR)) if (f.endsWith('.js') && f !== drop) fs.copyFileSync(path.join(HOOKS_DIR, f), path.join(dir, f))
+    return dir
+  }
+  const raw = (dir, payload) => spawnSync('node', [path.join(dir, 'check_escritura.js')], { input: JSON.stringify(payload), encoding: 'utf8' })
+  const ctx = r => { try { return JSON.parse(r.stdout).hookSpecificOutput.additionalContext || '' } catch (_) { return '' } }
+  const cleanMd = { tool_name: 'Write', tool_input: { file_path: path.join(TMP, 'clean-note.md'), content: 'no dashes' } }
+  const reported = (drop, checks) => {
+    const r = raw(copyWithout(drop), cleanMd)
+    return r.status === 0 && checks.every(x => ctx(r).includes('the check ' + x + ' did not load'))
+  }
+  results.push(['missing check_no_emdash.js: reported in the context', reported('check_no_emdash.js', ['check_no_emdash'])])
+  results.push(['missing _lib_text.js: check_no_emdash reported in the context', reported('_lib_text.js', ['check_no_emdash'])])
+  results.push(['missing _lib_rutas_escritura.js: both checks reported in the context', reported('_lib_rutas_escritura.js', ['check_hardcoded_paths', 'check_no_emdash'])])
+  for (const lib of ['_lib_despachador.js', '_lib_stdin.js', '_lib_hook_salida.js']) {
+    const r = raw(copyWithout(lib), cleanMd)
+    results.push(['missing ' + lib + ': the hook fails visibly (exit code 1, Cannot find module)', r.status === 1 && /Cannot find module/.test(r.stderr || '')])
+  }
+  // A check that throws is reported too, and the other one keeps blocking.
+  const THROWS = path.join(TMP, 'hooks-emdash-throws')
+  fs.mkdirSync(THROWS)
+  for (const f of fs.readdirSync(HOOKS_DIR)) if (f.endsWith('.js')) fs.copyFileSync(path.join(HOOKS_DIR, f), path.join(THROWS, f))
+  fs.writeFileSync(path.join(THROWS, 'check_no_emdash.js'), 'module.exports = () => { throw new Error("broken") }\n')
+  results.push(['a check that throws is reported in the context', /check_no_emdash threw \(broken\)/.test(ctx(raw(THROWS, cleanMd)))])
+  for (const [name, ok] of results) {
+    const t = { name, check: 'missing', expect: 'true', got: String(ok) }
+    if (ok) pass++; else { fail++; failures.push(t) }
+    cases.push(t)
+    evidence.push({ ...t, ok })
+  }
+}
+
+// ---- detect_significant_event.js: command events read with the shared reader ----
+// A grep or a log that names the form doesn't count; wrappers, shells and npx do. 2.30.0
+// matched the text, so `grep "git commit"` counted as a commit and `git push` too.
+{
+  const crypto = require('crypto')
+  const results = []
+  const dir = path.join(fs.realpathSync(TMP), 'events')
+  fs.mkdirSync(dir, { recursive: true })
+  const stateFile = path.join(os.tmpdir(), `claude_session_${crypto.createHash('md5').update(dir).digest('hex')}.json`)
+  const event = (command, tool = 'Bash', hooksDir = HOOKS_DIR) => {
+    fs.writeFileSync(stateFile, JSON.stringify({ editCount: 1, filesEdited: ['a.js'], uiFilesEdited: [], gitCommitted: false }))
+    const r = spawnSync('node', [path.join(hooksDir, 'detect_significant_event.js')], { cwd: dir, input: JSON.stringify({ tool_name: tool, cwd: dir, tool_input: { command } }), encoding: 'utf8' })
+    let s = {}
+    try { s = JSON.parse(fs.readFileSync(stateFile, 'utf8')) } catch (_) {}
+    return Object.assign(s, { _status: r.status, _stderr: r.stderr || '' })
+  }
+  for (const cmd of ['git commit -m x', 'git add -A && git commit -m "y"', 'GIT_TRACE=1 git commit -q -m z', 'bash -c "git commit -m w"', 'git -C ../other commit -m v', 'echo "$(git commit -m x)"', 'git com"mit" -m x'])
+    results.push(['commit: ' + cmd, event(cmd).gitCommitted === true])
+  for (const cmd of ['grep -rn "git commit" docs/', 'git log --grep "git commit"', 'echo "missing git commit"', 'git push', 'git status'])
+    results.push(['not a commit: ' + cmd, event(cmd).gitCommitted === false])
+  results.push(['PowerShell: $o = git commit counts', event('$o = git commit -m x', 'PowerShell').gitCommitted === true])
+  for (const cmd of ['npx wrangler deploy', 'npm run deploy:prod', 'wrangler pages deploy dist', 'node node_modules/wrangler/bin/wrangler.js pages deploy dist --project-name x', 'railway up', 'flyctl deploy', 'firebase deploy', 'railway --service api up', 'npx railway -s x up', 'railway -d up', 'railway -d -s x up', 'npx railway up'])
+    results.push(['deploy: ' + cmd, event(cmd).deployRan === true])
+  for (const cmd of ['git log --grep "deploy"', 'echo "wrangler deploy"', 'npm run build', 'railway logs --env up', 'npx railway logs up', 'fly deploy --build-only'])
+    results.push(['not a deploy: ' + cmd, !event(cmd).deployRan])
+  for (const cmd of ['npm run build', 'pnpm run build:prod', 'npx vite build', 'next build', 'npm --prefix app run build', 'yarn workspace web run build', 'npx -y vite build', 'npm run build-storybook'])
+    results.push(['build: ' + cmd, event(cmd).buildRan === true])
+  results.push(['not a build: grep "npm run build"', !event('grep -n "npm run build" README.md').buildRan])
+  // An update that forgot _lib_comandos.js: the command loses its event, the hook doesn't crash.
+  const NOREADER = path.join(TMP, 'hooks-without-reader')
+  fs.mkdirSync(NOREADER)
+  for (const f of fs.readdirSync(HOOKS_DIR)) if (f.endsWith('.js') && f !== '_lib_comandos.js') fs.copyFileSync(path.join(HOOKS_DIR, f), path.join(NOREADER, f))
+  const broken = event('git commit -m x', 'Bash', NOREADER)
+  results.push(['missing _lib_comandos.js: detect does not crash and says so on stderr', broken._status === 0 && /could not read the command/.test(broken._stderr)])
+  try { fs.unlinkSync(stateFile) } catch (_) {}
+  for (const [name, ok] of results) {
+    const t = { name, check: 'detect', expect: 'true', got: String(ok) }
     if (ok) pass++; else { fail++; failures.push(t) }
     cases.push(t)
     evidence.push({ ...t, ok })

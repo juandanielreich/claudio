@@ -20,6 +20,7 @@ Use this when the user asks to compare their setup with Claudio, to see what an 
    - **In Claudio, not in theirs:** rules, hooks and agents they would gain.
    - **In theirs, not in Claudio:** their own additions. An install or update keeps these.
    - **In both, but different:** say which side looks newer if the changelog tells, otherwise just that they differ.
+   - **`env` block:** a key Claudio sets that they don't, or set to another value (the same key-by-key comparison the merge uses). A difference here is not a missing hook: report it on its own line.
 5. Ask what they want next: nothing, a full install or update, or specific items carried over by hand.
 
 ## Step 1 — Find the installed version
@@ -33,9 +34,11 @@ Use this when the user asks to compare their setup with Claudio, to see what an 
 
 ## Before either merge (Step 2A or 2B)
 
-Three rules apply whichever merge you run.
+Four rules apply whichever merge you run.
 
-**New files are copied, not merged.** A file that exists upstream but neither at the base tag nor locally is new: just copy it. This matters for `hooks/`, where a shared `_lib_*.js` has no `settings.json` entry of its own but the hooks that `require` it fail on every run without it.
+**New files are copied, not merged.** A file that exists upstream but neither at the base tag nor locally is new: just copy it. This matters for `hooks/`, where a shared `_lib_*.js` has no `settings.json` entry of its own but the hooks that `require` it fail on every run without it. Since the command dispatcher arrived (after 2.31.0), both `check_escritura.js` and `check_comandos.js` load `_lib_despachador.js`, `_lib_stdin.js` and `_lib_hook_salida.js`: a missing one makes Claude Code show a hook error on every call, and a missing `_lib_comandos.js`, `_lib_rutas_escritura.js` or `_lib_text.js` turns the checks that need it off with a "did not load" line in the model's context.
+
+**The command checks are one entry.** Before the command dispatcher, `settings.example.json` registered `check_cwd_sesion.js` (matcher `Bash|PowerShell|Agent`) and `check_kill_por_nombre.js` and `check_revertir_subagente.js` (matcher `Bash|PowerShell`) as three commands. Now one entry, `check_comandos.js` with matcher `Bash|PowerShell|Agent`, runs all three. If the user's `settings.json` has the three old entries, replace them with the new one; leaving both runs every check twice and blocks the same command twice. Don't let a merge keep the old entries next to the new one.
 
 **The repo guard never goes in.** From 2.28.0 on, this repo's `CLAUDE.md` carries a block from a `<!-- claudio-repo-guard:start -->` line to a `<!-- claudio-repo-guard:end -->` line, meant for agents working inside the repo. For Step 2A, delete it from temporary copies of the base and of the upstream file before running the merge, never from this clone's own `CLAUDE.md`, and not after the merge: older bases don't have it, so the merge would bring it in as an upstream change. For Step 2B, skip it. If the user's local file has it (a manual install that kept it), delete it there too and tell them. Check afterwards that their `CLAUDE.md` contains no `claudio-repo-guard`.
 

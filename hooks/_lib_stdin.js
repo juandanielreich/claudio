@@ -1,8 +1,8 @@
 // Reads the payload Claude Code sends to a hook on stdin.
 //
-// Shared by the hooks that block Bash, PowerShell and Agent calls (check_cwd_sesion.js,
-// check_kill_por_nombre.js, check_revertir_subagente.js). Not a hook: it has no
-// settings.json entry, but those hooks require it, so it must sit in the same folder.
+// Required by _lib_despachador.js, the dispatcher behind check_escritura.js and
+// check_comandos.js. Not a hook: it has no settings.json entry, but those hooks require it,
+// so it must sit in the same folder.
 //
 // The callback receives (payload, raw). An empty stdin, or one that doesn't parse, exits
 // with code 0 before the callback runs: a hook invoked by hand with no pipe does nothing.

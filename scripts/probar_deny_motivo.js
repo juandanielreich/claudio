@@ -7,7 +7,8 @@
 // with that bug in place.
 //
 // Each case asks for a phrase that appears only in the long text of its hook. It covers
-// both paths: the check_escritura.js dispatcher and each hook that calls deny() itself.
+// both paths: the two dispatchers settings.json registers (check_escritura.js and
+// check_comandos.js) and each command check run alone.
 //
 // Tests this repo's hooks/ folder, not an installed copy.
 // Run: node scripts/probar_deny_motivo.js (exit code 1 if any case fails)
@@ -48,6 +49,16 @@ const CASES = [
     { tool_name: 'Bash', tool_input: { command: 'ls' }, cwd: path.join(cwdRoot, 'agents') },
     { CLAUDE_PROJECT_DIR: cwdRoot }, 'absolute paths'],
   ['check_revertir_subagente.js', 'subagent reverts',
+    { tool_name: 'Bash', tool_input: { command: 'git checkout -- a.js' }, agent_id: 'test-subagent', cwd: path.join(os.tmpdir(), 'deny-reason-repo') },
+    {}, 'scratchpad'],
+  // The same three through check_comandos.js, the dispatcher settings.json registers.
+  ['check_comandos.js', 'kill by name (dispatcher)',
+    { tool_name: 'Bash', tool_input: { command: 'pkill -f something' } },
+    {}, 'Get-NetTCPConnection'],
+  ['check_comandos.js', 'session in a subfolder (dispatcher)',
+    { tool_name: 'Bash', tool_input: { command: 'ls' }, cwd: path.join(cwdRoot, 'agents') },
+    { CLAUDE_PROJECT_DIR: cwdRoot }, 'absolute paths'],
+  ['check_comandos.js', 'subagent reverts (dispatcher)',
     { tool_name: 'Bash', tool_input: { command: 'git checkout -- a.js' }, agent_id: 'test-subagent', cwd: path.join(os.tmpdir(), 'deny-reason-repo') },
     {}, 'scratchpad'],
 ]

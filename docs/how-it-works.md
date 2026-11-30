@@ -65,10 +65,9 @@ CC hooks run shell commands at specific events:
 | Event | Hook | What it does |
 |---|---|---|
 | UserPromptSubmit | `check_log.js` | Checks log, detects urgency, reminds of pending items, summarizes session state |
-| PostToolUse | `detect_significant_event.js` | Accumulates what changed (files, builds, deploys, git) |
+| PostToolUse | `detect_significant_event.js` | Accumulates what changed (files, builds, deploys, git commits), reading commands with the shared reader `_lib_comandos.js` |
 | PreToolUse (`Write\|Edit`) | `check_escritura.js` | Runs two write checks: `check_hardcoded_paths.js` blocks an absolute, machine-dependent path; `check_no_emdash.js` blocks an em dash added to a `.md` file |
-| PreToolUse (`Bash\|PowerShell\|Agent`) | `check_cwd_sesion.js` | Blocks the next call while the session is stuck in a subfolder of the project after a `cd` |
-| PreToolUse (`Bash\|PowerShell`) | `check_kill_por_nombre.js`, `check_revertir_subagente.js` | Block killing a process by name, and a subagent reverting files with git |
+| PreToolUse (`Bash\|PowerShell\|Agent`) | `check_comandos.js` | Runs three command checks, each reading what the command actually runs through `_lib_comandos.js`: `check_cwd_sesion.js` blocks the next call while the session is stuck in a subfolder of the project after a `cd`; `check_kill_por_nombre.js` blocks killing a process by name; `check_revertir_subagente.js` blocks a subagent reverting files with git |
 | Stop | `check_decision_prose.js`, `check_style.js` | Check the finished reply: a decision handed over in prose instead of `AskUserQuestion`, and the mechanizable style rules |
 
 The hooks communicate with CC by writing JSON to stdout. `UserPromptSubmit` and `PostToolUse` inject context:
@@ -89,7 +88,7 @@ The hooks communicate with CC by writing JSON to stdout. `UserPromptSubmit` and 
 }
 ```
 
-This is how urgency detection works: the hook detects "critical" in the prompt and injects a reminder into the conversation that Claudio sees and acts on. `check_escritura.js` uses the block form instead — the write never happens.
+This is how urgency detection works: the hook detects "critical" in the prompt and injects a reminder into the conversation that Claudio sees and acts on. `check_escritura.js` and `check_comandos.js` use the block form instead: the write or the command never happens. When one of their checks didn't load or threw, they use the context form to say so, and the call runs without that check.
 
 ## The session state file
 

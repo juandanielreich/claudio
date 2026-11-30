@@ -69,11 +69,12 @@ Agents aren't called randomly. The system has a taxonomy that matches when the i
 Rules in CLAUDE.md get forgotten. Hooks don't. These hooks enforce the critical behaviors, plus a script you run by hand:
 
 - **`check_log.js`** (UserPromptSubmit): verifies `_claude_log.md` exists, detects urgency keywords ("critical", "must not fail"), reminds of pending items, scans agent files for unprocessed learnings, summarizes session state on every message.
-- **`detect_significant_event.js`** (PostToolUse): silently tracks what changed — files edited, UI files, builds, deploys, git commits — to power the session-close run plan.
+- **`detect_significant_event.js`** (PostToolUse): silently tracks what changed (files edited, UI files, builds, deploys, git commits) to power the session-close run plan. It reads commands with the same reader as the command checks, so a `grep "git commit"` isn't a commit and `npx wrangler deploy` is a deploy.
 - **`check_escritura.js`** (PreToolUse, `Write|Edit`): a dispatcher that runs two write checks in one process. `check_hardcoded_paths.js` blocks a write that hardcodes an absolute path depending on the current username or machine (system folders like `Public`/`Default` and paths inside comments are ignored). `check_no_emdash.js` blocks a `Write`/`Edit` that adds an em dash to a `.md` file (em dashes inside inline spans or code fences that declare a language survive; a fence with no language counts, and under `skills/` and `agents/` every fence counts). `scripts/probar_hooks.js` is the test suite for both, and for what the two `Stop` hooks treat as code (`hooks/_lib_text.js`, shared by the three).
-- **`check_cwd_sesion.js`** (PreToolUse, `Bash|PowerShell|Agent`): blocks the next command while the session is stuck in a subfolder of the project after a `cd`, so a subagent doesn't write its memory to the wrong folder. Backstop for `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR`, which `settings.example.json` sets and which only covers the main thread.
-- **`check_kill_por_nombre.js`** (PreToolUse, `Bash|PowerShell`): blocks killing processes by name (`taskkill /IM`, `Stop-Process -Name`, `pkill`), which also closes the user's own browser or server with the same name. Killing by PID passes.
-- **`check_revertir_subagente.js`** (PreToolUse, `Bash|PowerShell`): blocks a subagent from reverting files with git (`checkout`, `restore`, `stash`, `reset --hard`, `clean -f`), which can wipe another session's work in progress. The main thread and a subagent in its own worktree pass.
+- **`check_comandos.js`** (PreToolUse, `Bash|PowerShell|Agent`): a dispatcher that runs three command checks in one process. They read what a command actually runs (through `bash -c`, `xargs`, `$(...)`, `find -exec`, `Start-Process`, inline `node -e`/`python -c` and more), not its text, so a `grep "git restore"` passes and `ls | xargs pkill` doesn't. `scripts/probar_check_comandos.js` tests the dispatcher, and each check has its own suite.
+  - `check_cwd_sesion.js` blocks the next command while the session is stuck in a subfolder of the project after a `cd`, so a subagent doesn't write its memory to the wrong folder. Backstop for `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR`, which `settings.example.json` sets and which only covers the main thread.
+  - `check_kill_por_nombre.js` blocks killing processes by name (`taskkill /IM`, `Stop-Process -Name`, `pkill`), which also closes the user's own browser or server with the same name. Killing by PID passes.
+  - `check_revertir_subagente.js` blocks a subagent from reverting files with git (`checkout`, `restore`, `stash`, `reset --hard`, `clean -f`), which can wipe another session's work in progress. The main thread and a subagent in its own worktree pass.
 - **`check_decision_prose.js`** and **`check_style.js`** (Stop): check the finished reply, see "Wire up the hooks" below.
 - **`clear_session_state.js`** (not a hook, run by hand): resets accumulated state after the session close runs.
 
@@ -150,11 +151,7 @@ Add to your `~/.claude/settings.json` (see `settings.example.json`):
     ],
     "PreToolUse": [
       { "matcher": "Write|Edit", "hooks": [{ "type": "command", "command": "node ~/.claude/hooks/check_escritura.js" }] },
-      { "matcher": "Bash|PowerShell|Agent", "hooks": [{ "type": "command", "command": "node ~/.claude/hooks/check_cwd_sesion.js" }] },
-      { "matcher": "Bash|PowerShell", "hooks": [
-        { "type": "command", "command": "node ~/.claude/hooks/check_kill_por_nombre.js" },
-        { "type": "command", "command": "node ~/.claude/hooks/check_revertir_subagente.js" }
-      ] }
+      { "matcher": "Bash|PowerShell|Agent", "hooks": [{ "type": "command", "command": "node ~/.claude/hooks/check_comandos.js" }] }
     ],
     "Stop": [
       { "hooks": [

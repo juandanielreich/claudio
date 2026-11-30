@@ -52,6 +52,8 @@ Edit (or create) `~/.claude/settings.json` and add the `hooks` block of [`settin
 
 Replace `<PATH_TO_CONFIG>` with the absolute path to your config directory. Use absolute paths: relative paths don't work in hooks. Keep the nested shape of the example (each group holds `"hooks": [{ "type": "command", "command": ... }]`); a flat `{ "command": ... }` entry is ignored.
 
+`<PATH_TO_CONFIG>/hooks/` must hold the whole `hooks/` folder of the clone, not only the files `settings.json` names. Two registered hooks are dispatchers: `check_escritura.js` runs the two write checks and `check_comandos.js` runs the three command checks (`check_cwd_sesion.js`, `check_kill_por_nombre.js`, `check_revertir_subagente.js`), and they load those checks and the shared `_lib_*.js` files from the same folder. A missing one shows up as a hook error or as a "did not load" line, see `hooks/README.md`.
+
 ## Step 4 — Open a project
 
 Start Claude Code in any project directory:

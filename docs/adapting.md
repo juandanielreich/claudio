@@ -22,7 +22,7 @@ The reference stack is in `project-strategy.md` and repeated in `CLAUDE.md` (und
 **Replacing Cloudflare Pages with another host:**
 - Remove Cloudflare-specific patterns from `project-strategy.md`
 - Update `agents/deploy-infra.md` — the checklist and process are Cloudflare-specific
-- Update `hooks/detect_significant_event.js` if your deploy command differs (`wrangler pages deploy` is what it detects)
+- Update `esDeploy` in `hooks/_lib_deploy.js` if your deploy command differs (it detects wrangler, a package script named `deploy*`, `fly deploy` and `firebase deploy`; `railway up` is read in `hooks/detect_significant_event.js`)
 
 **Replacing Firebase with another database:**
 - Update the stack table in `project-strategy.md`

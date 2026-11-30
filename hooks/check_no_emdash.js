@@ -18,6 +18,7 @@
 const fs = require('fs')
 const path = require('path')
 const { stripCode } = require('./_lib_text')
+const { rutaEscritura, enCarpetaGenerada } = require('./_lib_rutas_escritura')
 
 const EM_DASH = /—/g
 const count = s => (s.match(EM_DASH) || []).length
@@ -45,13 +46,11 @@ function check(json, raw) {
   if (toolName !== 'Write' && toolName !== 'Edit') return null
 
   const toolInput = json.tool_input || {}
-  // String() and not `|| ''`: a file_path that isn't a string makes path.extname
-  // throw a TypeError, and a hook that throws takes the whole turn down with it.
-  const filePath = String(toolInput.file_path || '')
+  // Normalized on entry, and always a string (a file_path that isn't one makes path.extname
+  // throw a TypeError): see _lib_rutas_escritura.js.
+  const filePath = rutaEscritura(json)
   if (path.extname(filePath).toLowerCase() !== '.md') return null
-  // On the normalized path, same as check_hardcoded_paths.js: with the raw one,
-  // `proj\dist\..\a.md` fell into the exemption.
-  if (/[\\/](node_modules|\.git|dist|build|\.next)[\\/]/.test(path.normalize(filePath))) return null
+  if (enCarpetaGenerada(filePath)) return null
 
   const isTemplate = TEMPLATES.test(filePath)
   const clean = s => strip(s, isTemplate)

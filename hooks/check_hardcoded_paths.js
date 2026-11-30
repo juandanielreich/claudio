@@ -6,6 +6,7 @@
 // caller decides that.
 const path = require('path')
 const os = require('os')
+const { rutaEscritura, enCarpetaGenerada } = require('./_lib_rutas_escritura')
 
 // True if the file sits inside the OS temp directory (case-insensitive, as on Windows).
 const inTemp = f => {
@@ -20,11 +21,11 @@ function check(json) {
   if (toolName !== 'Write' && toolName !== 'Edit') return null
 
   const toolInput = json.tool_input || {}
-  const filePath = toolInput.file_path || ''
+  // Normalized on entry: every exemption below looks at the same path, with no `..` to step
+  // over them (see _lib_rutas_escritura.js).
+  const filePath = rutaEscritura(json)
 
-  // On the normalized path: with the raw one, `proj\node_modules\..\x.js` fell into the
-  // exemption although the file sits outside node_modules.
-  if (/[\\/](node_modules|\.git|dist|build|\.next)[\\/]/.test(path.normalize(filePath))) return null
+  if (enCarpetaGenerada(filePath)) return null
 
   // The scratchpad Claude Code gives each session (`%TEMP%\claude\<project>\<session>\
   // scratchpad\`) never moves between machines and is never versioned, so the portable

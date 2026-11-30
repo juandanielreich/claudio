@@ -27,14 +27,7 @@
       {
         "matcher": "Bash|PowerShell|Agent",
         "hooks": [
-          { "type": "command", "command": "node <PATH_TO_CONFIG>/hooks/check_cwd_sesion.js" }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          { "type": "command", "command": "node <PATH_TO_CONFIG>/hooks/check_kill_por_nombre.js" },
-          { "type": "command", "command": "node <PATH_TO_CONFIG>/hooks/check_revertir_subagente.js" }
+          { "type": "command", "command": "node <PATH_TO_CONFIG>/hooks/check_comandos.js" }
         ]
       }
     ],

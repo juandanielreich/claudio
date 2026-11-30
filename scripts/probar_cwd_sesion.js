@@ -6,16 +6,18 @@
 
 const { execFileSync } = require('child_process')
 const path = require('path'), os = require('os')
-const HOOK = path.join(__dirname, '..', 'hooks', 'check_cwd_sesion.js')
+const HOOK = path.join(process.env.CLAUDIO_HOOKS_DIR || path.join(__dirname, '..', 'hooks'), 'check_cwd_sesion.js')
 
 // A toy root built at runtime: it doesn't need to exist on disk.
 const root = path.join(os.tmpdir(), 'cwd-test-root')
 const sub = path.join(root, 'agents')
 
 let pass = 0, fail = 0
-function run(payload, envRoot = root) {
+// `unset`: variable names removed from the hook's environment (HOME, for example).
+function run(payload, envRoot = root, unset = []) {
   const env = Object.assign({}, process.env, { CLAUDE_PROJECT_DIR: envRoot })
   if (envRoot === null) delete env.CLAUDE_PROJECT_DIR
+  for (const v of unset) delete env[v]
   try { return execFileSync('node', [HOOK], { input: JSON.stringify(payload), encoding: 'utf8', env }) }
   catch (e) { return 'CRASHED ' + (e.stderr || '') }
 }
@@ -51,6 +53,34 @@ o = run(Object.assign(ps("Set-Location -Path '" + root + "'; Get-ChildItem"), { 
 chk('Set-Location -Path to the root passes', o.trim() === '', o.slice(0, 80))
 o = run(Object.assign(bash('cd ../.. && ls'), { cwd: path.join(sub, 'qa') }))
 chk('cd ../.. from two levels down passes', o.trim() === '', o.slice(0, 80))
+// Forms that go back to the root with options, redirections or a wrapper. 2.30.0 read the
+// first word after the cd with its own regex, so `cd -P X`, `cd -- X`, `-Path:X` and a
+// wrapper in front stayed blocked.
+for (const [name, payload] of [
+  ['cd X 2>/dev/null', bash('cd "' + toBash(root) + '" 2>/dev/null && pwd')],
+  ['pushd X > /dev/null', bash('pushd "' + toBash(root) + '" > /dev/null')],
+  ['cd -P X', bash('cd -P "' + toBash(root) + '"')],
+  ['cd -- X', bash('cd -- "' + root + '"')],
+  ['Set-Location -Path X -PassThru', ps('Set-Location -Path "' + root + '" -PassThru')],
+  ['Set-Location -Path:X', ps('Set-Location -Path:"' + root + '"')],
+  ['command cd X (wrapper)', bash('command cd "' + root + '"')],
+  // The PowerShell assignment is removed only if the hook reads the command as PowerShell.
+  ['$null = Set-Location X (PowerShell)', ps('$null = Set-Location "' + root + '"; Get-ChildItem')],
+]) {
+  o = run(Object.assign(payload, { cwd: sub }))
+  chk('goes back to the root with ' + name, o.trim() === '', o.slice(0, 80))
+}
+o = run(Object.assign(bash('cd - && ls'), { cwd: sub }))
+chk('cd - cannot be resolved and stays blocked', decision(o) === 'deny', o.slice(0, 80))
+{
+  // Without HOME in the environment, `$HOME` is the user's folder.
+  const out = run(Object.assign(bash('cd "$HOME/cwd-root" && ls'), { cwd: path.join(os.homedir(), 'cwd-root', 'sub') }), path.join(os.homedir(), 'cwd-root'), ['HOME'])
+  chk('without HOME in the environment, cd "$HOME/..." to the root passes', out.trim() === '', out.slice(0, 80))
+}
+o = run(Object.assign(bash('ls'), { cwd: path.join(root, '.claude', 'worktrees') }))
+chk('the bare worktrees folder passes', o.trim() === '', o.slice(0, 80))
+o = run(Object.assign(bash('ls'), { cwd: path.join(root, '.claude', 'worktreesx') }))
+chk('a folder that only starts like worktrees is blocked', decision(o) === 'deny', o.slice(0, 80))
 o = run(Object.assign(bash('cd qa && ls'), { cwd: sub }))
 chk('cd to another subfolder is still blocked', decision(o) === 'deny', o.slice(0, 80))
 o = run(Object.assign(bash('echo "cd ' + root + '"'), { cwd: sub }))
