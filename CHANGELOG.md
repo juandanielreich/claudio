@@ -13,6 +13,20 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.31.1] - 2026-11-30
+
+### Fixed
+- **`UPDATE.md` didn't carry the 2.31.0 hook recipe into the three-way merge.** Step 2A never read the CHANGELOG, so its "recopy together" note was out of its path, and a "keep theirs" on one customized command check (say, `check_kill_por_nombre.js` from 2.30.0) left a file that throws on every `pkill` and takes the other two checks down. "Before either merge" now has a rule for files that move together (never "keep theirs": take upstream and re-apply the user's change), tells the agent to read every intermediate upgrade note in Step 2A too, and to grep the user's own hooks for `_lib_comandos`.
+- **The command-check entry of `settings.json` is merged by hand:** the real config path instead of the `<PATH_TO_CONFIG>` placeholder, the user's other hooks in those groups kept, and a question before registering `check_comandos.js` if one of the three old entries was missing on purpose.
+- **`_lib_deploy.js` and `templates/` are named as new files to copy.** Without `_lib_deploy.js`, `detect_significant_event.js` stopped detecting commits and deploys with only a stderr line nobody sees.
+- **`INSTALL.md` Step 4 runs `check_comandos.js` and `detect_significant_event.js` with a real payload too.** With `'{}'` they exit before loading their libraries, so a missing lib passed the check.
+
+### Upgrade note
+- Docs only (`UPDATE.md`, `INSTALL.md`, `CHANGELOG.md`). Nothing to copy into your config. If you're updating from 2.30.0 or earlier, this is the `UPDATE.md` to follow.
+- **Full export table of `hooks/_lib_comandos.js`**, for a hook of yours built on it (2.30.0 → 2.31.0): `statements` → `sentencias`; `commands` → `comandos`; `words` → `palabras`; `program` → `programa`; `readGit(...).target` → `leerGit(...).destino`; `expandedPath` → `rutaExpandida`; `joinLines` and `withoutQuotes` have no equivalent (`sentencias` joins PowerShell continuation lines itself, and `recorrer` reads quoted text by opening it instead of blanking it).
+
+---
+
 ## [2.31.0] - 2026-11-30
 
 ### Changed
@@ -45,7 +59,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `hooks/check_log.js` only changed its reminder texts. If you edited that hook, copy its four reminder strings by hand (urgency, missing `PRODUCT.md`, and both variants of the session-close reminder); nothing else in it changed.
 - **Hooks: copy files first, then edit settings.** Copy these new files into your `hooks/`: `check_comandos.js`, `_lib_despachador.js`, `_lib_rutas_escritura.js`, `_lib_deploy.js`. Then recopy these together, since they depend on each other: `_lib_comandos.js`, `_lib_hook_salida.js`, `_lib_stdin.js`, `check_escritura.js`, `check_hardcoded_paths.js`, `check_no_emdash.js`, `check_cwd_sesion.js`, `check_kill_por_nombre.js`, `check_revertir_subagente.js`, `detect_significant_event.js`. If you edited any of them, keep your copy aside and re-apply your change on the new file.
 - **`settings.json`:** replace the two entries `Bash|PowerShell|Agent` → `check_cwd_sesion.js` and `Bash|PowerShell` → `check_kill_por_nombre.js` + `check_revertir_subagente.js` with the single entry in `settings.example.json` (`Bash|PowerShell|Agent` → `check_comandos.js`). Keeping the old entries runs every check twice. The `check_escritura.js` entry stays as it is.
-- **If you wrote your own hook on top of `hooks/_lib_comandos.js`:** its exports changed. The old `statements`, `withoutQuotes`, `joinLines` and `readGit().target` are gone; use `sentencias`, `recorrer`, `palabras` and `leerGit().destino` (the identifiers follow the original system, only comments and messages are in English).
+- **If you wrote your own hook on top of `hooks/_lib_comandos.js`:** its exports changed. The old `statements`, `withoutQuotes`, `joinLines` and `readGit().target` are gone; the full old-to-new table is in the 2.31.1 upgrade note (the identifiers follow the original system, only comments and messages are in English).
 - Copy `templates/_qa_escapes.md` along with the rest of `templates/`.
 
 ---
