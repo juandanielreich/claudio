@@ -55,7 +55,7 @@ When editing `settings.json`, always read the existing file first (if any) and m
 
 Tell the user to restart Claude Code — agents are only loaded at session start. Then:
 - Run `/agents` — the copied agents should be listed.
-- Open any project and type a message — Claudio should introduce itself.
+- Open any project and type a message — Claudio should open with one line: the detected project and the summary of the last session.
 - Type "this is critical" — a reminder about the Impact Analyst should appear.
 - **Hook check:** run every `command` registered in `settings.example.json` once by hand, with `'{}'` piped in (`echo '{}' | node <config-dir>/hooks/<name>.js`), and check each exits with code 0 and prints nothing on stderr. A missing file shows up here as `Cannot find module` (or, from `check_escritura.js` or `check_comandos.js`, `could not load`), which the checks above can miss. Those two load shared `_lib_*.js` files from the same folder, so copy every `hooks/*.js`, not only the ones `settings.json` names. `'{}'` exits before some checks load their libraries, so also run these two with a real payload and the same expectations (exit 0, nothing on stderr): `echo '{"tool_name":"Bash","tool_input":{"command":"echo hi"}}' | node <config-dir>/hooks/check_comandos.js` and `echo '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' | node <config-dir>/hooks/detect_significant_event.js`.
 

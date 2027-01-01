@@ -69,7 +69,7 @@ Ask: "Does this agent verify something that was already done?" If yes → post-a
 ---
 
 ### Why there are no file thresholds
-Projects are heterogeneous: some have 40 React components, others are a single HTML file. A threshold of "3 files edited" fails for single-file projects. The correct rule is: **any edit activates the signal**, and the signal sets what the agent reviews, not whether it runs.
+Projects are heterogeneous: some have 40 React components, others are a single HTML file. A threshold of "3 files edited" fails for single-file projects. The correct rule is: **any edit activates the signal**, and the signal sets what the agent reviews. Only an empty scope keeps it from running.
 
 ---
 

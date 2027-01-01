@@ -123,8 +123,8 @@ process.stdin.on('end', () => {
 
     const productMdExists = fs.existsSync(path.join(projectPath, 'PRODUCT.md'))
     const closeSteps = productMdExists
-      ? 'At session close: (1) check if PRODUCT.md needs updating. (2) Run plan before HISTORY: QA, Simplify and the Analyst if the session changed any file that counts as work, the UX Designer if UI changed; if nothing counts, no long close; ask only "now or next session". (3) Clear state: node ~/.claude/hooks/clear_session_state.js'
-      : 'At session close: run plan before writing HISTORY (QA, Simplify and the Analyst if the session changed any file that counts as work, the UX Designer if UI changed; if nothing counts, no long close; ask only "now or next session"). Then clear state: node ~/.claude/hooks/clear_session_state.js'
+      ? 'At session close: (1) check if PRODUCT.md needs updating. (2) Run plan before HISTORY: QA, Simplify and the Analyst if the session changed any file that counts as work, the UX Designer if UI changed, the Analyst also if it has pending items; if no agent has anything in scope, no long close; ask only "now or next session". (3) Clear state: node ~/.claude/hooks/clear_session_state.js'
+      : 'At session close: run plan before writing HISTORY (QA, Simplify and the Analyst if the session changed any file that counts as work, the UX Designer if UI changed, the Analyst also if it has pending items; if no agent has anything in scope, no long close; ask only "now or next session"). Then clear state: node ~/.claude/hooks/clear_session_state.js'
 
     messages.push(`Session state: ${parts.join(' | ')}. ${closeSteps}`)
   } else if (state.gitCommitted === false) {

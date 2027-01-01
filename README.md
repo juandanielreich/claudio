@@ -173,7 +173,7 @@ Place the `agents/` folder (or a symlink) at `~/.claude/agents/`. Claude Code lo
 
 **4. Open any project**
 
-Start Claude Code in any project directory. Claudio introduces itself, reads or creates the log, and the system is live.
+Start Claude Code in any project directory. Claudio reads or creates the log, opens with one line about the project, and the system is live.
 
 Full walkthrough with edge cases: [`docs/setup.md`](docs/setup.md).
 

@@ -14,7 +14,7 @@ No custom servers, no databases, no build steps. It's configuration files all th
 
 `CLAUDE.md` contains the rules Claudio follows:
 
-- **Session start**: read `_claude_log.md`, introduce itself with a one-line summary
+- **Session start**: read `_claude_log.md`, open with a one-line summary
 - **During work**: detect urgency keywords, update the log on decisions, track if files changed
 - **Session close**: show the run plan and run the agents, update the log, clear state
 
@@ -123,7 +123,7 @@ Signals:
 
 Then the agents that run, each with what it will review, and one question: run the long close now or next session. The exact rules live in `CLAUDE.md` → "Session close procedure"; this page won't restate them, because three copies of the old close menu once drifted out of sync with the real one for months.
 
-The signals come from the session state file. They set what each agent reviews, not whether it runs: no "this doesn't apply".
+The signals come from the session state file. They set what each agent reviews. An agent runs whenever it has something in scope, and only an empty scope leaves it out: no "this doesn't apply".
 
 ## PRODUCT.md as project anchor
 

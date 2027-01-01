@@ -85,7 +85,7 @@ After applying, update `<!-- claudio-version: X.Y.Z -->` in the user's `~/.claud
 
 Tell the user to restart Claude Code (agents and hooks are only loaded at session start). Then:
 - Run `/agents`, and any newly copied agents should be listed.
-- Open any project: Claudio should introduce itself as before, nothing should have broken.
+- Open any project: Claudio should open with one line (the detected project and the summary of the last session), nothing should have broken. Since 2.32.0 it no longer says "I'm Claudio".
 - Run the hook check of `INSTALL.md` Step 4. A shared file the update forgot to copy shows up only there; the two checks above pass without noticing it.
 
 ## Step 5 — Offer to set up notifications for next time

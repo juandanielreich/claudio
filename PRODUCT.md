@@ -7,7 +7,7 @@ Main flows:
 - At session start in a project → Claudio reads _claude_log.md (memory) and summarizes the state in one line before acting.
 - When requesting a change that deletes, moves or restructures something other things depend on → Claudio notes it for the Impact Analyst in one line, and the Analyst runs with the session close.
 - When using urgency words ("critical", "must not fail") → a hook injects the reminder and the Analyst is called without asking.
-- At session close with edited files → Claudio shows the run plan (QA, Simplify and the Analyst always, the UX Designer if UI changed) and asks only whether it runs now or next session.
+- At session close with something to review → Claudio shows the run plan (every agent with something in scope: QA, Simplify, the Analyst, and the UX Designer if UI changed) and asks only whether it runs now or next session.
 - When a piece is done (a deliverable, a plan sub-stage, a working feature) → Claudio launches QA in the background on a fixed snapshot of that piece, and keeps working.
 - When describing a new project → Claudio runs the Strategist first and announces it (frames the problem and alternatives, produces STRATEGY.md), then the Architect, who produces a construction brief and PRODUCT.md before coding.
 - At session end → Claudio updates the log and, if something is generalizable, records a learning in the corresponding agent (the team improves itself).

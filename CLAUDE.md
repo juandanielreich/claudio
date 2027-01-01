@@ -361,10 +361,10 @@ When the session close runs (or earlier, if the user asks): call the agent with 
 
 | Agent | Activation signal | Mechanism |
 |---|---|---|
-| QA (session mode) | Any file edited in the session | Per piece: when a piece is done, Claudio launches it in the background on a fixed snapshot of that piece and announces it in one line. At close it always runs, scoped to what's still unreviewed (if nothing is left, Claudio says so and it doesn't run) |
+| QA (session mode) | Any file that counts as work changed in the session | Per piece: when a piece is done, Claudio launches it in the background on a fixed snapshot of that piece and announces it in one line. At close it runs on what's still unreviewed; if nothing is left, Claudio says so and it doesn't run |
 | QA (full mode) | User asks "review the full project" | On-demand: runs immediately, verifies the project against `PRODUCT.md` |
 | UX Designer (critique/polish) | Any UI file (.jsx, .tsx, .html, .css) edited | Runs at close; without that signal it doesn't, since there would be nothing to look at |
-| Simplify (`/simplify`, a Claude Code skill, not a Claudio agent) | Any file edited in the session (markdown too: it has found rules filed in the wrong place) | Runs at close |
+| Simplify (`/simplify`, a Claude Code skill, not a Claudio agent) | Any file that counts as work changed in the session (markdown too: it has found rules filed in the wrong place) | Runs at close |
 | Deploy & Infra | Build or deploy executed | Auto-call (binary signal) |
 
 **QA per piece.** A piece is a deliverable ready to send, a sub-stage of a `PLAN-*.md`, or a feature that already works, never a 1 or 2 line fix. When one is done, Claudio launches QA in the background, telling it "piece mode" and handing it a fixed snapshot of that piece: a commit, or a copy in the scratchpad where there's no git (`agents/qa.md` § Piece mode). A session that touched two repos launches one QA per repo. One QA at a time: if one is already running, the piece waits. Where a project or a skill has its own per-piece check, that one rules; if it launches a reviewer, it goes as `qa`.
@@ -413,8 +413,8 @@ Signals:
 
 **Scope: an agent with nothing to review doesn't run, and the run plan says so.** This is the only reason to leave one out.
 - **Counts as work:** every file the session changed, with any tool and even if it's only markdown, plus whatever an earlier unclosed session left. **Doesn't count:** what the system writes about itself, a closed list: the log and its archive, `.env`, and agent memory (`.claude/agent-memory/`).
-- **QA** runs if some file that counts hasn't been through an approved QA. **Simplify** runs if any file counts. **The Analyst** runs if any file counts or `## PENDING IMPACT ANALYSIS` has items. **The UX Designer** runs if a UI file was edited.
-- **If nothing counts** (the session only talked, or only touched the log), there is no long close: don't ask, update the log and finish.
+- **QA** runs if some file that counts never had an approved QA or changed since its last one. **Simplify** runs if any file counts. **The Analyst** runs if any file counts or `## PENDING IMPACT ANALYSIS` has items. **The UX Designer** runs if a UI file was edited.
+- **If no agent has anything in scope** (the session only talked or only touched the log, and no Analyst items are pending), there is no long close: don't ask, update the log, clear the session state and finish.
 
 **The user decides the long close with one `AskUserQuestion`: run it now or leave it for the next session.** Which agents run is not asked: every agent with something in scope runs. Each line of the run plan says what that agent will review in *this* session. **Don't drop any by your own judgment:** only an empty scope, as defined above, leaves one out. This has already gone wrong: Simplify was skipped once for looking inapplicable, and when it was run anyway it found two real errors. Launch them all in one message, QA included even if a per-piece QA is still running. If the user leaves it for later, it goes to PENDING in 🟡 as `Pending: close of the session of YYYY-MM-DD: run [agents] on [scope]`, and it runs when the next session of that project opens, before any new work. Per-piece QA doesn't wait for this decision.
 

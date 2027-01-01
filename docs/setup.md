@@ -71,7 +71,7 @@ On the first message, if `_claude_log.md` doesn't exist, the hook reminds Claudi
 ## Verify it's working
 
 Type any message in your project. You should see:
-- Claudio introduce itself and check the log
+- Claudio open with one line (project and last session) and check the log
 - If you type "this is critical", a reminder about the Impact Analyst should appear
 
 To verify agents are loaded, type `/agents` in CC: every agent file in `agents/` (all but `ARCHITECTURE.md`, `INDEX.md` and `README.md`) should appear in the list.
