@@ -91,7 +91,7 @@ At session close, Claudio triages what was learned into three categories: **mech
 ```
 Session start
   → Claudio reads _claude_log.md
-  → "I'm Claudio. [Project: X]. Last session: [one-line summary]."
+  → "[Project: X]: [one-line summary of last session]."
 
 During work
   → hook tracks every edit, build, deploy

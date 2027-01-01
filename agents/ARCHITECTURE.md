@@ -49,7 +49,7 @@ Ask: "Does calling it after the work is done make sense?" If no (because it's al
 ---
 
 ### Post-action agents
-Called **after** the work is done, at session close. They don't interrupt the flow. They always run: no judgment about whether they "apply" or not.
+Called **after** the work is done, at session close. They don't interrupt the flow. They run whenever they have something in scope (`CLAUDE.md` § Session close procedure, "Scope"): no judgment about whether they "apply" or not.
 
 **Pattern:**
 1. Hook `detect_significant_event.js` accumulates signals in session state (`claude_session_${hash}.json`)

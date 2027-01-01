@@ -13,6 +13,20 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [2.32.0] - 2027-01-01
+
+### Changed
+- **Claudio no longer introduces itself by name.** A session opens with one line, the detected project and the summary of the last session (`CLAUDE.md` § Identity, `README.md`, `docs/setup.md`).
+- **An agent with nothing to review doesn't run at session close** (`CLAUDE.md`, session close procedure). What counts as work is now defined with a closed list of exceptions (the log and its archive, `.env`, agent memory). A session that only talked or only touched the log has no long close and isn't asked about one. Dropping an agent for any other reason is still not allowed.
+
+### Added
+- **No internal codes in the conversation** (`CLAUDE.md`, "Answering"): things are called by their name, also in buttons, questions and summaries.
+
+### Upgrade note
+- `hooks/check_log.js` only changed the two session-close reminder texts, to match the scope rule: recopy it, or copy those two strings by hand if you edited that hook. `agents/ARCHITECTURE.md` changed one line.
+
+---
+
 ## [2.31.1] - 2026-11-30
 
 ### Fixed

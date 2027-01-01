@@ -63,8 +63,8 @@ cd my-project
 claude
 ```
 
-Claudio introduces itself:
-> "I'm Claudio. [Detected project: my-project]. No previous session found."
+Claudio opens with one line:
+> "[Detected project: my-project]: no previous session found."
 
 On the first message, if `_claude_log.md` doesn't exist, the hook reminds Claudio to create it. Claudio will create it using `templates/_log_template.md`.
 
